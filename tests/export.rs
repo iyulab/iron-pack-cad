@@ -923,6 +923,75 @@ fn a_mirrored_block_places_its_text_where_the_picture_draws_it() {
 }
 
 #[test]
+fn a_multiple_insert_says_its_grid_and_the_picture_draws_every_cell() {
+    // A block holding one line and one text, placed in two columns 50 apart:
+    // the picture draws the line twice, the instance says its grid, and the
+    // text is listed once, at the first cell.
+    let Entity::Insert(mut grid) = Entity::Insert(InsertEntity {
+        common: common(0x70),
+        block_name: Ref::Resolved("B".into()),
+        insertion_point: p3(100.0, 100.0),
+        scale: uncad_model::Point3D {
+            x: 1.0,
+            y: 1.0,
+            z: 1.0,
+        },
+        rotation: 0.0,
+        attribs: Vec::new(),
+        extrusion: z_axis(),
+        array: None,
+    }) else {
+        unreachable!()
+    };
+    grid.array = Some(uncad_model::model::InsertArray {
+        columns: 2,
+        rows: 1,
+        column_spacing: 50.0,
+        row_spacing: 0.0,
+    });
+    let db = with_blocks(
+        vec![Entity::Insert(grid), line(0x71, 0.0, 0.0, 10.0, 10.0)],
+        vec![(
+            "B",
+            vec![
+                line(0x73, 0.0, 0.0, 5.0, 0.0),
+                text(0x72, 1.0, 1.0, 2.0, "CELL"),
+            ],
+        )],
+    );
+    let tmp = TempDir::new("multiple_insert");
+    export_db(
+        &db,
+        &tmp.0,
+        &ExportOptions {
+            svg: true,
+            ..Default::default()
+        },
+    )
+    .expect("exports");
+    let blocks = records(&tmp.0, "blocks");
+    assert_eq!(blocks.len(), 1, "{blocks:?}");
+    assert_eq!(
+        blocks[0]["grid"],
+        serde_json::json!({"columns": 2, "rows": 1, "column_spacing": 50.0, "row_spacing": 0.0})
+    );
+    assert_eq!(blocks[0]["at"], serde_json::json!([100.0, 100.0]));
+    // The record's box covers both cells.
+    let b: Vec<f64> = blocks[0]["bbox"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_f64().unwrap())
+        .collect();
+    assert!(b[0] <= 101.0 && b[2] >= 150.0, "{b:?}");
+    let svg = std::fs::read_to_string(tmp.0.join("drawing.svg")).unwrap();
+    assert_eq!(svg.matches("CELL").count(), 2, "drawn in both cells");
+    let texts = records(&tmp.0, "texts");
+    assert_eq!(texts.len(), 1, "{texts:?}");
+    assert_eq!(texts[0]["anchor"], serde_json::json!([101.0, 101.0]));
+}
+
+#[test]
 fn a_record_is_built_from_a_polyline_whose_first_vertex_repeats() {
     // A closed outline whose file repeats the first vertex: the repeat adds
     // a segment of no length, and the outline has the area of the square.

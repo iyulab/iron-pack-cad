@@ -7,6 +7,13 @@ bumps the minor version.
 
 ## [Unreleased]
 
+### Added
+
+- A block instance that is a multiple insert (`InsertEntity::array`) carries `grid` in `blocks.json`:
+  `columns`, `rows`, `column_spacing`, `row_spacing`. Its block is drawn in every cell, so the picture and
+  the instance's `bbox` cover them all; a text inside the block is listed once, at the first cell.
+  Needs the `iron-render-cad` and `uncad-model` releases that draw and carry the grid.
+
 ## [0.15.0] - 2026-11-05
 
 ### Changed

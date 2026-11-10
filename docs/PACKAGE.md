@@ -299,7 +299,11 @@ the id of its geometry record: `src` (its entity type), `area`, `area_unit`,
 whose anchor lies inside it and in no smaller region.
 
 **Block instances** (`blocks.json`): each INSERT with `block`, `at`,
-`rotation_deg`, `scale`, `mirrored` and `attribs` (tag to value), and each
+`rotation_deg`, `scale`, `mirrored` and `attribs` (tag to value) -- and, for a
+multiple insert, `grid` (`columns`, `rows`, `column_spacing`, `row_spacing`): the block
+is drawn in every cell, `at`, `rotation_deg` and `mirrored` are those of the first
+cell, `bbox` covers all of them, and a text inside the block is listed once, at
+the first cell -- and each
 table (ACAD_TABLE) -- the block reference that draws it -- with the same
 placement fields and `table` in place of `attribs`: `rows`, `columns` and
 `cells`, every cell with text by `row` and `column` (0 at the top left),

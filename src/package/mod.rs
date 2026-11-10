@@ -2154,6 +2154,22 @@ fn block_records(
         );
         v.insert("scale".into(), json!([scale.x, scale.y, scale.z]));
         v.insert("mirrored".into(), json!(placement.determinant() < 0.0));
+        // A multiple insert places its block in every cell of a grid; `at`,
+        // `rotation_deg` and `mirrored` are those of its first cell.
+        if let Entity::Insert(uncad_model::model::InsertEntity {
+            array: Some(grid), ..
+        }) = e
+        {
+            v.insert(
+                "grid".into(),
+                json!({
+                    "columns": grid.columns,
+                    "rows": grid.rows,
+                    "column_spacing": rounder.derived(grid.column_spacing),
+                    "row_spacing": rounder.derived(grid.row_spacing),
+                }),
+            );
+        }
         v.insert(own.0.into(), own.1);
         v.insert("bbox".into(), rounder.rect(&bbox));
         out.push(Record { id, bbox, value: v });
