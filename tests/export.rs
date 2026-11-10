@@ -668,6 +668,7 @@ fn nested_blocks(levels: usize) -> CadDatabase {
             rotation: 0.0,
             attribs: Vec::new(),
             extrusion: z_axis(),
+            array: None,
         })
     };
     let mut blocks = Vec::new();
@@ -891,6 +892,7 @@ fn a_mirrored_block_places_its_text_where_the_picture_draws_it() {
         rotation: 0.0,
         attribs: Vec::new(),
         extrusion: z_axis(),
+        array: None,
     });
     if let Entity::Insert(i) = &mut mirrored {
         i.extrusion.z = -1.0;

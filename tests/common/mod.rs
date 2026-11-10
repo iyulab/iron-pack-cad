@@ -327,6 +327,7 @@ pub fn insert(id: u64, block: &str, x: f64, y: f64, attribs: Vec<AttribEntity>) 
         rotation: 0.0,
         attribs,
         extrusion: z_axis(),
+        array: None,
     })
 }
 
