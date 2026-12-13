@@ -7,12 +7,27 @@ bumps the minor version.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-13
+
 ### Added
 
 - A block instance that is a multiple insert (`InsertEntity::array`) carries `grid` in `blocks.json`:
   `columns`, `rows`, `column_spacing`, `row_spacing`. Its block is drawn in every cell, so the picture and
   the instance's `bbox` cover them all; a text inside the block is listed once, at the first cell.
   Needs the `iron-render-cad` and `uncad-model` releases that draw and carry the grid.
+
+### Changed
+
+- **Output change:** the package's images are drawn by `iron-render-cad` 0.17.0, so they change with its
+  output: a block reference clipped to a boundary is cut to it where the renderer applies the clip, and on
+  the light paper a pen color with less than 3:1 contrast against white is drawn darker, its hue kept.
+
+- Built on `iron-render-cad` 0.17.0, `uncad-model` 0.13.0 and `undxf` 0.12.0.
+
+### Security
+
+- Requires `serde_json` 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659) and `serde` 1.0.230
+  (1.0.229 is yanked).
 
 ## [0.15.0] - 2026-11-05
 
